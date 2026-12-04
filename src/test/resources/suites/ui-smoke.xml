@@ -1,0 +1,17 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Y5 – Nhóm smoke: các luồng chính, chạy nhanh để chặn lỗi sớm trên CI -->
+<suite name="ASM-UI-Smoke" verbose="1">
+    <listeners>
+        <listener class-name="ui.support.ConsoleLogListener"/>
+        <listener class-name="ui.support.ExtentReportListener"/>
+    </listeners>
+    <test name="Smoke">
+        <groups><run><include name="smoke"/></run></groups>
+        <classes>
+            <class name="ui.tests.LoginUiTest"/>
+            <class name="ui.tests.RegisterUiTest"/>
+            <class name="ui.tests.ProductCrudUiTest"/>
+            <class name="ui.tests.CategoryCrudUiTest"/>
+        </classes>
+    </test>
+</suite>
