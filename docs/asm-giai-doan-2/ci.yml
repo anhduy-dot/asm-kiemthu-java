@@ -1,0 +1,143 @@
+# =====================================================================
+#  ASM SOF3091 – Y5: CI kiểm thử tự động cho Hệ thống Quản lý kho
+#  - push / pull request vào main  → chạy ĐẦY ĐỦ: JUnit → CSDL + Selenium regression
+#  - Run workflow (chạy tay)        → chọn nhóm "smoke" (nhanh) hoặc "all"
+#  - Report (Extent + TestNG + JUnit + ảnh từng bước) upload lên Artifacts
+#  Bản nháp do AI sinh, nhóm chỉnh sửa – xem docs/asm-giai-doan-2/Y5_GiaiThich_Workflow.md
+# =====================================================================
+name: CI - Kiem thu tu dong (JUnit + Selenium)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      group:
+        description: 'Nhóm test cần chạy'
+        type: choice
+        options: [ smoke, all ]
+        default: smoke
+
+# push mới lên cùng nhánh thì hủy lần chạy cũ (tiết kiệm phút chạy)
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GROUP: ${{ github.event_name == 'workflow_dispatch' && inputs.group || 'all' }}
+
+jobs:
+  # ------------------------------------------------------------------
+  junit:
+    name: 1. JUnit 5 + Mockito (${{ github.event_name == 'workflow_dispatch' && inputs.group || 'all' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21', cache: maven }
+
+      - name: Chạy JUnit (servlet / service / util – không cần CSDL)
+        run: |
+          if [ "$GROUP" = "smoke" ]; then EXTRA="-Djunit.groups=smoke"; else EXTRA=""; fi
+          ./mvnw -B -ntp test $EXTRA
+
+      - name: Tổng hợp kết quả vào Job Summary
+        if: always()
+        run: python3 scripts/test_summary.py --title "JUnit (${GROUP}) – lần chạy #${{ github.run_number }}" --markdown >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: junit-report-${{ env.GROUP }}
+          path: |
+            target/surefire-reports/
+            target/reports/
+
+  # ------------------------------------------------------------------
+  db-selenium:
+    name: 2. CSDL + Selenium (${{ github.event_name == 'workflow_dispatch' && inputs.group || 'all' }})
+    needs: junit                      # JUnit fail thì không tốn thời gian dựng CSDL + Tomcat
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mssql:                          # SQL Server thật cho test tích hợp và cho ứng dụng
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: 'Y'
+          MSSQL_SA_PASSWORD: AsmKiemThu2026x
+        ports: [ '1433:1433' ]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P AsmKiemThu2026x -Q 'SELECT 1' -b"
+          --health-interval 10s --health-timeout 5s --health-retries 15
+    env:
+      # XConfig đọc biến WHM_* thay cho app.properties (file này không có trên Git)
+      WHM_DB_URL: jdbc:sqlserver://localhost:1433;databaseName=WarehouseManagementBV_Test;encrypt=true;trustServerCertificate=true
+      WHM_DB_USER: sa
+      WHM_DB_PASSWORD: AsmKiemThu2026x   # mật khẩu của container dùng 1 lần trên CI, không phải mật khẩu thật
+      WHM_APP_SECRET: ci-only-reset-token-secret
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21', cache: maven }
+
+      - name: Tạo CSDL test từ seed (schema.sql + data.sql)
+        run: ./mvnw -B -ntp -q test-compile exec:java -Dexec.args="init WarehouseManagementBV_Test"
+
+      - name: JUnit tích hợp CSDL (tag db)
+        if: env.GROUP != 'smoke'
+        run: |
+          ./mvnw -B -ntp test -Djunit.groups=db -Djunit.excludedGroups=defect
+          mv target/surefire-reports target/surefire-reports-db
+
+      - name: Lỗi đã biết DEF-01…07 (cố ý FAIL, không chặn pipeline)
+        if: env.GROUP != 'smoke'
+        run: |
+          ./mvnw -B -ntp test -Djunit.groups=defect -Djunit.excludedGroups= -Dmaven.test.failure.ignore=true | tee defect.log
+          grep -E 'Tests run: .*Failures' defect.log | tail -1 | sed 's/^/::warning title=Lỗi đã biết (DEF)::/'
+          mv target/surefire-reports target/surefire-reports-defect
+
+      - name: Build WAR
+        run: ./mvnw -B -ntp -q package -DskipTests
+
+      - name: Khởi động ứng dụng trên Tomcat 10.1 (Docker) với CSDL test mới
+        run: |
+          ./mvnw -B -ntp -q exec:java -Dexec.args="init WarehouseManagementBV_Test"
+          docker run -d --name app --network host \
+            -e WHM_DB_URL -e WHM_DB_USER -e WHM_DB_PASSWORD -e WHM_APP_SECRET \
+            -v "$PWD/target/QuanLy_Kho-1.0.war:/usr/local/tomcat/webapps/QuanLy_Kho.war:ro" \
+            tomcat:10.1-jdk21
+          for i in $(seq 1 60); do
+            curl -fs -o /dev/null http://localhost:8080/QuanLy_Kho/login && break
+            sleep 2
+          done
+          curl -fsS -o /dev/null -w 'GET /QuanLy_Kho/login -> HTTP %{http_code}\n' http://localhost:8080/QuanLy_Kho/login
+
+      - name: Selenium + TestNG (${{ env.GROUP == 'smoke' && 'ui-smoke.xml' || 'ui-regression.xml' }})
+        run: |
+          SUITE=src/test/resources/suites/ui-$([ "$GROUP" = "smoke" ] && echo smoke || echo regression).xml
+          ./mvnw -B -ntp verify -Pui -Dheadless=true -Dbase.url=http://localhost:8080/QuanLy_Kho -Dui.suite=$SUITE
+
+      - name: Tổng hợp kết quả vào Job Summary
+        if: always()
+        run: |
+          ARGS=""
+          for d in target/surefire-reports-db target/surefire-reports-defect; do [ -d "$d" ] && ARGS="$ARGS --junit $d"; done
+          python3 scripts/test_summary.py $ARGS --title "CSDL + Selenium (${GROUP}) – lần chạy #${{ github.run_number }}" --markdown >> "$GITHUB_STEP_SUMMARY"
+          docker logs app > target/reports/tomcat.log 2>&1 || true
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: selenium-report-${{ env.GROUP }}
+          path: |
+            target/extent-report/
+            target/testng-reports/
+            target/ui-evidence/
+            target/surefire-reports-db/
+            target/surefire-reports-defect/
+            target/reports/
