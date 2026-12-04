@@ -1,0 +1,16 @@
+# Lần chạy Selenium đầu tiên: ./mvnw -B -ntp verify -Pui -Dheadless=true   (macOS 27, Chrome 158, chromedriver 158.0.8127.107)
+✘ FAIL  TC-AUTH-05 Bỏ trống tên đăng nhập và mật khẩu → trình duyệt chặn gửi (required)  [regression] → org.openqa.selenium.TimeoutException: timeout: Timed out receiving message from renderer: 29.980
+○ SKIP  TC-AUTH-01 Đăng nhập Quản lý thành công → trang Tổng quan  [regression,smoke]
+○ SKIP  TC-AUTH-02/03 Đăng nhập sai → ở lại /login, báo lỗi, giữ tên đăng nhập  [regression]
+...
+✘ FAIL  TC-USR-01 Đăng ký tài khoản mới (Quản lý thêm nhân viên) → trạng thái Hoạt động  [regression,smoke] → org.openqa.selenium.TimeoutException: timeout: Timed out receiving message from renderer: 29.989
+✘ FAIL  TC-PRD-01 [C] Thêm sản phẩm hợp lệ → "Đã lưu sản phẩm", trạng thái Đang bán  [regression,smoke] → org.openqa.selenium.TimeoutException: timeout: Timed out receiving message from renderer: 29.989
+✘ FAIL  TC-CAT-02 [C] Thêm danh mục → "Đã lưu danh mục", hiện trong bảng  [regression,smoke] → org.openqa.selenium.TimeoutException: timeout: Timed out receiving message from renderer: 29.988
+[ERROR] Tests run: 28, Failures: 8, Errors: 0, Skipped: 20, Time elapsed: 251.5 s <<< FAILURE! -- in TestSuite
+[ERROR]   LoginUiTest.emptyFieldsBlockedByBrowser:51->BaseUiTest.loginPage:38 » Timeout timeout: Timed out receiving message from renderer: 29.980
+[ERROR]   LoginUiTest>BaseUiTest.closeBrowser:30 » Timeout timeout: Timed out receiving message from renderer: 30.000
+
+# Kiểm tra thêm
+curl http://localhost:8081/QuanLy_Kho/login            → 200 trong 0.004 s (máy chủ không chậm)
+Chạy lại 1 test với -Dheadless=false (có giao diện)      → ✔ PASS TC-AUTH-01 (3144 ms)
+Bỏ --no-sandbox --disable-dev-shm-usage khi chạy macOS  → ✔ PASS TC-AUTH-01 headless (1722 ms)

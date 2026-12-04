@@ -1,0 +1,30 @@
+▶ TC-PRD-01 [C] Thêm sản phẩm hợp lệ → "Đã lưu sản phẩm", trạng thái Đang bán  [regression,smoke]
+Mở trang Sản phẩm (Quản lý)
+✘ FAIL  TC-PRD-01 [C] Thêm sản phẩm hợp lệ → "Đã lưu sản phẩm", trạng thái Đang bán  [regression,smoke] → java.lang.AssertionError: Lists differ at element [0]: Bàn phím Selenium xcdhf != inventory_2
+Bàn phím Selenium xcdhf expected [Bàn phím Selenium xcdhf] but found [inventory_2
+Bàn phím Selenium xcdhf]
+Màn hình lúc test FAIL: http://localhost:8081/QuanLy_Kho/admin/products?keyword=B%C3%A0n+ph%C3%ADm+Selenium+xcdhf&category=&stock=&status=&sort=
+▶ TC-AUTH-15 Nhân viên kho chỉ xem sản phẩm: không có form thêm / sửa, không có nút ngừng bán  [regression]
+Đăng nhập nhân viên kho (anhduy) → trang Sản phẩm chỉ đọc
+✔ PASS  TC-AUTH-15 Nhân viên kho chỉ xem sản phẩm: không có form thêm / sửa, không có nút ngừng bán  [regression] (1829 ms)
+▶ TC-PRD-15 Thêm trùng tên (khác hoa thường) → "Tên sản phẩm đã tồn tại"  [regression]
+○ SKIP  TC-PRD-15 Thêm trùng tên (khác hoa thường) → "Tên sản phẩm đã tồn tại"  [regression]
+▶ TC-PRD-11 [R] Tìm kiếm không phân biệt hoa thường → thấy đúng sản phẩm  [regression]
+○ SKIP  TC-PRD-11 [R] Tìm kiếm không phân biệt hoa thường → thấy đúng sản phẩm  [regression]
+▶ TC-PRD-16 [U] Sửa sản phẩm (giữ nguyên tên, tối đa 100 → 500) → "Đã lưu sản phẩm"  [regression]
+○ SKIP  TC-PRD-16 [U] Sửa sản phẩm (giữ nguyên tên, tối đa 100 → 500) → "Đã lưu sản phẩm"  [regression]
+--
+[ERROR] ui.tests.ProductCrudUiTest.create -- Time elapsed: 3.197 s <<< FAILURE!
+java.lang.AssertionError: 
+Lists differ at element [0]: Bàn phím Selenium xcdhf != inventory_2
+Bàn phím Selenium xcdhf expected [Bàn phím Selenium xcdhf] but found [inventory_2
+Bàn phím Selenium xcdhf]
+	at org.testng.Assert.fail(Assert.java:111)
+	at org.testng.Assert.failNotEquals(Assert.java:1590)
+	at org.testng.Assert.assertEqualsImpl(Assert.java:150)
+	at org.testng.Assert.assertEquals(Assert.java:1656)
+	at org.testng.Assert.assertEquals(Assert.java:1618)
+	at ui.tests.ProductCrudUiTest.create(ProductCrudUiTest.java:28)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)

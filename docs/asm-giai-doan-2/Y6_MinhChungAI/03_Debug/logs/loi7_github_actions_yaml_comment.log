@@ -1,0 +1,8 @@
+# GitHub Actions – lần chạy #1 (push 436c0c7) – job "1. JUnit 5 + Mockito (all)" – Failure, 23s
+Chạy JUnit (servlet / service / util – không cần CSDL)      15s   ✔
+Tổng hợp kết quả vào Job Summary                             0s   ✘
+1  Run python3 scripts/test_summary.py --title "JUnit (${GROUP}) – lần chạy
+9  /home/runner/work/_temp/36a223ab-9e95-43df-9801-6a5a31188cc5.sh: line 1: unexpected EOF while looking for matching `"'
+10 Error: Process completed with exit code 2.
+=> job 2 "CSDL + Selenium" bị bỏ qua (needs: junit)
+https://github.com/anhduy-dot/asm-kiemthu-java/actions/runs/47266418945
