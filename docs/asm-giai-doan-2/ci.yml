@@ -47,7 +47,9 @@ jobs:
 
       - name: Tổng hợp kết quả vào Job Summary
         if: always()
-        run: python3 scripts/test_summary.py --title "JUnit (${GROUP}) – lần chạy #${{ github.run_number }}" --markdown >> "$GITHUB_STEP_SUMMARY"
+        # dùng block "|": trong YAML, " #" ở dòng thường bị hiểu là bắt đầu chú thích (lỗi ở lần chạy #1)
+        run: |
+          python3 scripts/test_summary.py --title "JUnit (${GROUP}) – lần chạy #${{ github.run_number }}" --markdown >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
         if: always()
