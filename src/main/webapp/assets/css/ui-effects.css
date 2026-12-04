@@ -1,0 +1,219 @@
+/* =====================================================================
+   Hiệu ứng giao diện dùng chung (đi kèm assets/js/ui-effects.js)
+   Nguyên tắc: chỉ animate transform / opacity / filter; vào chậm – ra nhanh;
+   không nảy (no bounce); tắt hết khi người dùng bật "giảm chuyển động".
+   ===================================================================== */
+:root {
+  --ui-ease: cubic-bezier(0.2, 0, 0, 1);
+  --ui-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ui-fast: 150ms;
+  --ui-med: 220ms;
+  --ui-enter: 380ms;
+  --ui-step: 60ms;            /* khoảng cách so le giữa các khối */
+  --ui-primary: #4f46e5;
+}
+
+/* ---------- 1. Trang hiện ra: từng khối nổi lên so le ---------- */
+@keyframes ui-rise {
+  from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
+}
+@keyframes ui-fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+}
+main > .flex-1 > .max-w-7xl > *,
+.ui-stagger > * {
+  animation: ui-rise var(--ui-enter) var(--ui-ease) backwards;
+}
+main > .flex-1 > .max-w-7xl > :nth-child(2) { animation-delay: calc(var(--ui-step) * 2); }
+main > .flex-1 > .max-w-7xl > :nth-child(3) { animation-delay: calc(var(--ui-step) * 3); }
+main > .flex-1 > .max-w-7xl > :nth-child(n+4) { animation-delay: calc(var(--ui-step) * 4); }
+/* khối có .ui-stagger thì để từng phần tử con tự hiện, không animate cả khối */
+main > .flex-1 > .max-w-7xl > .ui-stagger { animation: none; }
+.ui-stagger > :nth-child(2) { animation-delay: calc(var(--ui-step) * 1); }
+.ui-stagger > :nth-child(3) { animation-delay: calc(var(--ui-step) * 2); }
+.ui-stagger > :nth-child(4) { animation-delay: calc(var(--ui-step) * 3); }
+.ui-stagger > :nth-child(n+5) { animation-delay: calc(var(--ui-step) * 4); }
+
+/* hàng trong bảng: mờ dần lên, so le nhẹ (tối đa 10 hàng đầu) */
+main tbody tr { animation: ui-fade-up 300ms var(--ui-ease) backwards; animation-delay: 160ms; }
+main tbody tr:nth-child(2)  { animation-delay: 185ms; }
+main tbody tr:nth-child(3)  { animation-delay: 210ms; }
+main tbody tr:nth-child(4)  { animation-delay: 235ms; }
+main tbody tr:nth-child(5)  { animation-delay: 260ms; }
+main tbody tr:nth-child(6)  { animation-delay: 285ms; }
+main tbody tr:nth-child(7)  { animation-delay: 310ms; }
+main tbody tr:nth-child(8)  { animation-delay: 335ms; }
+main tbody tr:nth-child(9)  { animation-delay: 360ms; }
+main tbody tr:nth-child(n+10) { animation-delay: 385ms; }
+
+/* Sau khi bấm nút / cập nhật realtime thì trang tải lại không chạy hiệu ứng vào */
+html.ui-no-enter main > .flex-1 > .max-w-7xl > *,
+html.ui-no-enter .ui-stagger > *,
+html.ui-no-enter main tbody tr { animation: none; }
+
+/* ---------- 2. Nút: nhấn lún nhẹ ---------- */
+html button:not([data-static]) {
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+  transition-duration: var(--ui-fast);
+  transition-timing-function: var(--ui-ease);
+}
+html button:not([data-static]):active { scale: 0.96; }
+:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+
+/* Nút đang xử lý (sau khi bấm submit) */
+.ui-busy { pointer-events: none; opacity: 0.85; }
+.ui-spinner {
+  display: inline-block; width: 14px; height: 14px; flex-shrink: 0;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: ui-spin 650ms linear infinite;
+}
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+
+/* ---------- 3. Thẻ bấm được: nhấc lên khi rê chuột ---------- */
+.ui-lift {
+  transition-property: transform, box-shadow, border-color;
+  transition-duration: var(--ui-med);
+  transition-timing-function: var(--ui-ease);
+}
+.ui-lift:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.28); }
+.ui-lift:active { transform: translateY(-1px); }
+
+/* chấm "cần xử lý" nhấp nháy */
+.ui-ping { position: relative; display: inline-flex; width: 10px; height: 10px; }
+.ui-ping::before, .ui-ping::after {
+  content: ""; position: absolute; inset: 0; border-radius: 9999px; background: currentColor;
+}
+.ui-ping::before { animation: ui-ping 1.6s var(--ui-ease) infinite; opacity: 0.6; }
+@keyframes ui-ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }
+
+/* số liệu: chữ số đều nhau để khi đếm không bị giật */
+.tabular-nums, [data-count] { font-variant-numeric: tabular-nums; }
+
+/* ---------- 4. Thanh tiến trình khi chuyển trang ---------- */
+#ui-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 100;
+  background: linear-gradient(90deg, #6366f1, #4f46e5 60%, #8b5cf6);
+  transform-origin: left; transform: scaleX(0); opacity: 0; pointer-events: none;
+}
+#ui-progress.run { opacity: 1; transform: scaleX(0.85); transition: transform 2.5s cubic-bezier(0.1, 0.6, 0.2, 1), opacity 100ms; }
+
+/* ---------- 5. Toast thông báo ---------- */
+#ui-toasts {
+  position: fixed; top: 76px; right: 24px; z-index: 90;
+  display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.ui-toast {
+  pointer-events: auto; position: relative; overflow: hidden;
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 12px 14px 14px; border-radius: 12px;
+  background: #fff; border: 1px solid #dfe4e9; color: #0f172a;
+  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.25);
+  font-size: 14px; line-height: 20px;
+  animation: ui-toast-in 360ms var(--ui-ease) backwards;
+}
+.ui-toast.leaving {
+  opacity: 0; transform: translateY(-12px);
+  transition: opacity var(--ui-fast) var(--ui-ease-in), transform var(--ui-fast) var(--ui-ease-in);
+}
+@keyframes ui-toast-in { from { opacity: 0; transform: translateY(-10px) scale(0.98); filter: blur(4px); } }
+.ui-toast__icon { width: 22px; height: 22px; border-radius: 9999px; display: grid; place-items: center; flex-shrink: 0; margin-top: -1px; }
+.ui-toast--success .ui-toast__icon { background: #eaf8f1; color: #10b981; }
+.ui-toast--error .ui-toast__icon { background: #fff0f0; color: #e11d48; }
+.ui-toast__msg { flex: 1; padding-top: 1px; }
+.ui-toast__close {
+  flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center;
+  color: #64748b; background: transparent; border: 0; cursor: pointer;
+}
+.ui-toast__close:hover { background: #f2f4f6; color: #0f172a; }
+.ui-toast__bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; transform-origin: left; }
+.ui-toast--success .ui-toast__bar { background: #10b981; }
+.ui-toast--error .ui-toast__bar { background: #e11d48; }
+.ui-toast__bar { animation: ui-countdown var(--ui-life, 4s) linear forwards; }
+.ui-toast:hover .ui-toast__bar { animation-play-state: paused; }
+@keyframes ui-countdown { to { transform: scaleX(0); } }
+
+/* ---------- 6. Hộp xác nhận (thay cho confirm() của trình duyệt) ---------- */
+.ui-modal { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; }
+.ui-modal__backdrop {
+  position: absolute; inset: 0; background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  opacity: 0; transition: opacity var(--ui-med) var(--ui-ease);
+}
+.ui-modal__card {
+  position: relative; width: min(400px, 100%); background: #fff; border-radius: 16px;
+  padding: 24px; box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.35);
+  opacity: 0; transform: translateY(8px) scale(0.97); filter: blur(2px);
+  transition: opacity var(--ui-med) var(--ui-ease), transform var(--ui-med) var(--ui-ease), filter var(--ui-med) var(--ui-ease);
+}
+.ui-modal.open .ui-modal__backdrop { opacity: 1; }
+.ui-modal.open .ui-modal__card { opacity: 1; transform: none; filter: none; }
+.ui-modal.closing .ui-modal__backdrop,
+.ui-modal.closing .ui-modal__card { transition-duration: var(--ui-fast); transition-timing-function: var(--ui-ease-in); }
+.ui-modal__icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 14px; }
+.ui-modal--danger .ui-modal__icon { background: #fff0f0; color: #e11d48; }
+.ui-modal--success .ui-modal__icon { background: #eaf8f1; color: #10b981; }
+.ui-modal--primary .ui-modal__icon { background: #eef0ff; color: #4f46e5; }
+.ui-modal__title { font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+.ui-modal__msg { font-size: 14px; line-height: 21px; color: #4b5865; }
+.ui-modal__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.ui-modal__btn {
+  border-radius: 10px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid transparent;
+}
+.ui-modal__btn--cancel { background: #fff; border-color: #dfe4e9; color: #334155; }
+.ui-modal__btn--cancel:hover { background: #f2f4f6; }
+.ui-modal--danger .ui-modal__btn--ok { background: #e11d48; color: #fff; }
+.ui-modal--success .ui-modal__btn--ok { background: #10b981; color: #fff; }
+.ui-modal--primary .ui-modal__btn--ok { background: #4f46e5; color: #fff; }
+.ui-modal__btn--ok:hover { filter: brightness(0.95); }
+
+/* ---------- 7. Tooltip ---------- */
+#ui-tip {
+  position: fixed; z-index: 99; pointer-events: none; max-width: 260px;
+  background: #0f172a; color: #fff; font-size: 12px; line-height: 16px;
+  padding: 6px 9px; border-radius: 8px; box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.5);
+  opacity: 0; transform: translateY(4px);
+  transition: opacity 120ms var(--ui-ease), transform 120ms var(--ui-ease);
+}
+#ui-tip.show { opacity: 1; transform: none; }
+
+/* ---------- 8. Biểu đồ thanh (trang tổng quan) ---------- */
+.ui-bar { width: var(--w, 0%); transform-origin: left; animation: ui-grow 800ms var(--ui-ease) backwards; animation-delay: calc(250ms + var(--i, 0) * 70ms); }
+@keyframes ui-grow { from { transform: scaleX(0); } }
+.ui-bar-row { border-radius: 10px; transition: background-color var(--ui-fast) var(--ui-ease); }
+.ui-bar-row:hover, .ui-bar-row:focus-visible { background: #f2f4f6; }
+
+/* ---------- 9. Trang đăng nhập ---------- */
+.auth-bg { position: relative; overflow: hidden; isolation: isolate; }
+.auth-bg::before, .auth-bg::after {
+  content: ""; position: absolute; z-index: -1; border-radius: 9999px; filter: blur(90px); opacity: 0.45;
+  pointer-events: none;
+}
+.auth-bg::before { width: 520px; height: 520px; left: -160px; top: -180px; background: #4f46e5; animation: ui-drift-a 18s ease-in-out infinite alternate; }
+.auth-bg::after  { width: 460px; height: 460px; right: -140px; bottom: -160px; background: #7c3aed; animation: ui-drift-b 22s ease-in-out infinite alternate; }
+@keyframes ui-drift-a { to { transform: translate(140px, 90px) scale(1.15); } }
+@keyframes ui-drift-b { to { transform: translate(-120px, -80px) scale(1.1); } }
+.auth-card { animation: ui-card-in 520ms var(--ui-ease) backwards; }
+@keyframes ui-card-in { from { opacity: 0; transform: translateY(16px) scale(0.98); filter: blur(6px); } }
+.auth-card > * { animation: ui-rise var(--ui-enter) var(--ui-ease) backwards; }
+.auth-card > :nth-child(1) { animation-delay: 120ms; }
+.auth-card > :nth-child(2) { animation-delay: 180ms; }
+.auth-card > :nth-child(3) { animation-delay: 240ms; }
+.auth-card > :nth-child(4) { animation-delay: 300ms; }
+.auth-card > :nth-child(n+5) { animation-delay: 360ms; }
+[data-flash-inline="error"] { animation: ui-shake 420ms var(--ui-ease) 420ms both; }
+@keyframes ui-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px); } 40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); } 80% { transform: translateX(2px); }
+}
+
+/* ---------- Giảm chuyển động: hiện thẳng trạng thái cuối ---------- */
+@media (prefers-reduced-motion: reduce) {
+  main > .flex-1 > .max-w-7xl > *, .ui-stagger > *, main tbody tr, .ui-toast, .ui-bar,
+  .auth-card, .auth-card > *, [data-flash-inline="error"], .auth-bg::before, .auth-bg::after, .ui-ping::before {
+    animation: none !important;
+  }
+  .ui-lift:hover { transform: none; }
+  #ui-progress { display: none; }
+}

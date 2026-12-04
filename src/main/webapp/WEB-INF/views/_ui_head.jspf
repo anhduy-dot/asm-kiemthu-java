@@ -1,0 +1,144 @@
+<%-- Tailwind + font đều phục vụ từ /assets để web chạy được khi không có Internet.
+     tailwindcss-3.4.17.js = bản Play CDN (đã gồm plugin forms, container-queries) tải về máy. --%>
+<script src="${pageContext.request.contextPath}/assets/js/tailwindcss-3.4.17.js"></script>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        secondary: "#565e74",
+        "surface-tint": "#4d44e3",
+        "border-light": "#dfe4e9",
+        "on-primary-fixed": "#0f0069",
+        "on-surface-variant": "#464555",
+        "on-primary-fixed-variant": "#3323cc",
+        "inverse-on-surface": "#eff1f3",
+        "surface-bright": "#f7f9fb",
+        "surface-variant": "#e0e3e5",
+        "surface-container-lowest": "#ffffff",
+        "on-tertiary-fixed": "#001550",
+        background: "#f7f9fb",
+        "inverse-surface": "#2d3133",
+        "on-primary-container": "#dad7ff",
+        "primary-fixed-dim": "#c3c0ff",
+        "danger-soft": "#fff0f0",
+        "success-soft": "#eaf8f1",
+        danger: "#e11d48",
+        "on-tertiary-container": "#d2d9ff",
+        "on-secondary": "#ffffff",
+        warning: "#f59e0b",
+        "on-tertiary": "#ffffff",
+        "on-background": "#191c1e",
+        "surface-dim": "#d8dadc",
+        "on-tertiary-fixed-variant": "#003ab2",
+        "on-error-container": "#93000a",
+        "tertiary-container": "#004fec",
+        "on-secondary-fixed-variant": "#3f465c",
+        success: "#10b981",
+        "secondary-container": "#dae2fd",
+        "inverse-primary": "#c3c0ff",
+        "on-error": "#ffffff",
+        "outline-variant": "#c7c4d8",
+        "error-container": "#ffdad6",
+        "surface-container-low": "#f2f4f6",
+        tertiary: "#003bb6",
+        "tertiary-fixed-dim": "#b6c4ff",
+        "warning-soft": "#fff7df",
+        error: "#ba1a1a",
+        "text-primary": "#0f172a",
+        "on-surface": "#191c1e",
+        "primary-container": "#4f46e5",
+        "on-primary": "#ffffff",
+        "surface-container-high": "#e6e8ea",
+        "secondary-fixed-dim": "#bec6e0",
+        "tertiary-fixed": "#dce1ff",
+        surface: "#f7f9fb",
+        "on-secondary-container": "#5c647a",
+        outline: "#777587",
+        "primary-fixed": "#e2dfff",
+        "text-secondary": "#4b5865",
+        "on-secondary-fixed": "#131b2e",
+        primary: "#3525cd",
+        "surface-container": "#eceef0",
+        "secondary-fixed": "#dae2fd",
+        "surface-container-highest": "#e0e3e5"
+      },
+      borderRadius: {
+        DEFAULT: "0.25rem",
+        lg: "0.5rem",
+        xl: "0.75rem",
+        full: "9999px"
+      },
+      spacing: {
+        "gutter-md": "16px",
+        "card-gap": "15px",
+        base: "4px",
+        "page-padding-y": "24px",
+        "margin-lg": "24px",
+        "gutter-sm": "8px",
+        "page-padding-x": "30px"
+      },
+      fontFamily: {
+        "nav-link": ["Inter"],
+        "body-main": ["Inter"],
+        "section-header": ["Inter"],
+        "headline-lg": ["Inter"],
+        "headline-lg-mobile": ["Inter"],
+        "label-md": ["Inter"],
+        "table-head": ["Inter"],
+        caption: ["Inter"],
+        "nav-link-active": ["Inter"]
+      },
+      fontSize: {
+        "nav-link": ["13.5px", { lineHeight: "18px", fontWeight: "550" }],
+        "body-main": ["14px", { lineHeight: "21px", fontWeight: "400" }],
+        "section-header": ["15px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "700" }],
+        "headline-lg": ["22px", { lineHeight: "32px", letterSpacing: "-0.02em", fontWeight: "750" }],
+        "headline-lg-mobile": ["20px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "750" }],
+        "label-md": ["12.5px", { lineHeight: "16px", fontWeight: "650" }],
+        "table-head": ["11.5px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "750" }],
+        caption: ["11.5px", { lineHeight: "14px", fontWeight: "400" }],
+        "nav-link-active": ["13.5px", { lineHeight: "18px", fontWeight: "650" }]
+      }
+    }
+  }
+};
+</script>
+<link href="${pageContext.request.contextPath}/assets/css/fonts.css" rel="stylesheet"/>
+<link href="${pageContext.request.contextPath}/assets/css/ui-effects.css" rel="stylesheet"/>
+<script>
+/* Trang tải lại sau khi bấm nút / cập nhật realtime → không chạy lại hiệu ứng vào trang */
+try { if (sessionStorage.getItem('ui-skip-enter')) { sessionStorage.removeItem('ui-skip-enter'); document.documentElement.classList.add('ui-no-enter'); } } catch (e) {}
+</script>
+<script src="${pageContext.request.contextPath}/assets/js/ui-effects.js" defer></script>
+<style>
+body { font-family: 'Inter', sans-serif; background-color: #f7f9fb; }
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+/* ===== vieclass giữ lại từ giao diện cũ (chỉ các yếu tố JS cần) ===== */
+/* live dot realtime (WS) */
+.live-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #cbd5e1; display: inline-block; flex-shrink: 0;
+}
+.live-dot.on { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); }
+/* backdrop mobile sidebar */
+.sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 30; }
+.sidebar-backdrop.show { display: block; }
+/* mobile sidebar mở khi toggle `.open` (sidebar dùng hidden md:flex) */
+#sidebar.open { display: flex; }
+/* bảng cuộn ngang trên mobile */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll table { min-width: 0px; }
+/* ảnh sản phẩm trong bảng */
+.img-cell { display: flex; align-items: center; gap: 12px; }
+.img-pop { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; border: 1px solid #dfe4e9; flex-shrink: 0; }
+/* form inline trong bảng */
+.inline-form { display: inline; }
+/* giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>

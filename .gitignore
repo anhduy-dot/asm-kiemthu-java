@@ -1,0 +1,9 @@
+/target/
+/.claude/
+.DS_Store
+
+# Cấu hình riêng từng máy (mật khẩu DB, mail) — KHÔNG commit
+src/main/resources/app.properties
+
+# Tailwind build
+node_modules/

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.0"
+			 xmlns="https://jakarta.ee/xml/ns/persistence"
+			 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+			 xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
+
+	<!-- Trong code gọi đúng tên này: XJpa → Persistence.createEntityManagerFactory("WarehouseManagementBV", ...)
+	     Mật khẩu (và url / user nếu khác) KHÔNG để ở đây: khai báo trong src/main/resources/app.properties
+	     (copy từ app.example.properties). XJpa sẽ ghi đè các giá trị bên dưới bằng app.properties. -->
+	<persistence-unit name="WarehouseManagementBV" transaction-type="RESOURCE_LOCAL">
+		<provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+		<!-- Bắt Hibernate quét toàn bộ class có @Entity. -->
+		<exclude-unlisted-classes>false</exclude-unlisted-classes>
+
+		<properties>
+			<property name="jakarta.persistence.jdbc.driver" value="com.microsoft.sqlserver.jdbc.SQLServerDriver" />
+			<property name="jakarta.persistence.jdbc.url"    value="jdbc:sqlserver://localhost:1433;databaseName=WarehouseManagementBV;encrypt=true;trustServerCertificate=true" />
+			<property name="jakarta.persistence.jdbc.user"   value="sa" />
+
+			<property name="hibernate.dialect"      value="org.hibernate.dialect.SQLServerDialect" />
+			<property name="hibernate.hbm2ddl.auto" value="none" />
+
+			<!-- Đổi thành true khi cần xem câu SQL trong console để debug -->
+			<property name="hibernate.show_sql"   value="false" />
+			<property name="hibernate.format_sql" value="true" />
+		</properties>
+	</persistence-unit>
+
+</persistence>
