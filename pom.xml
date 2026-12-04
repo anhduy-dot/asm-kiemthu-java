@@ -14,7 +14,44 @@
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- ===== ASM SOF3091 - phiên bản thư viện kiểm thử ===== -->
+        <junit.version>5.14.1</junit.version>
+        <mockito.version>5.23.0</mockito.version>
+        <testng.version>7.12.0</testng.version>
+        <selenium.version>4.54.0</selenium.version>
+        <extentreports.version>5.1.2</extentreports.version>
+        <!-- Giữ 3.5.x: từ 3.6.0 surefire chạy TestNG qua JUnit Platform, không đọc testng.xml (đã gặp ở Lab 08) -->
+        <surefire.version>3.5.6</surefire.version>
+
+        <!-- Chọn nhóm JUnit: mvn test -Djunit.groups=smoke. Mặc định bỏ qua tag "db" (cần SQL Server) và "defect"
+             (test ghi nhận lỗi đã biết DEF-xx, cố ý FAIL). Chạy tất cả: -Djunit.excludedGroups= -->
+        <junit.groups></junit.groups>
+        <junit.excludedGroups>db,defect</junit.excludedGroups>
+        <!-- Bộ Selenium (TestNG) chạy trong profile ui: -Dui.suite=suites/ui-smoke.xml -->
+        <ui.suite>src/test/resources/suites/ui-regression.xml</ui.suite>
     </properties>
+
+    <!-- Đồng bộ phiên bản các jar JUnit (engine và launcher phải cùng phiên bản) -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- hibernate-core 6.5 kéo byte-buddy 1.14.15 (chỉ hỗ trợ tới Java 22) → Mockito không sửa được class
+                 trên JDK 25: "Java 25 (69) is not supported by the current version of Byte Buddy".
+                 Ghim bản mới (tương thích ngược) cho cả Mockito lẫn Hibernate. -->
+            <dependency>
+                <groupId>net.bytebuddy</groupId>
+                <artifactId>byte-buddy</artifactId>
+                <version>1.17.7</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
 
@@ -98,6 +135,56 @@
             <version>2.0.1</version>
         </dependency>
 
+        <!-- ================= KIỂM THỬ (scope test) ================= -->
+        <!-- Y3: JUnit 5 + Mockito cho servlet / service / util -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- surefire tự kèm launcher cũ → lỗi "OutputDirectoryCreator not available"; khai báo launcher cùng BOM -->
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Y4: Selenium WebDriver + TestNG + Extent Report -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>${selenium.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testng</groupId>
+            <artifactId>testng</artifactId>
+            <version>${testng.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.aventstack</groupId>
+            <artifactId>extentreports</artifactId>
+            <version>${extentreports.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>2.0.17</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -114,7 +201,129 @@
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.4.0</version>
             </plugin>
+
+            <!-- Lấy đường dẫn jar mockito-core để nạp làm Java agent (JDK 21+ cảnh báo/khóa tự attach agent) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <goals><goal>properties</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Y3: JUnit 5 (chỉ dùng provider JUnit Platform, không đụng tới các lớp TestNG/Selenium) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire.version}</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.apache.maven.surefire</groupId>
+                        <artifactId>surefire-junit-platform</artifactId>
+                        <version>${surefire.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off -Dfile.encoding=UTF-8</argLine>
+                    <groups>${junit.groups}</groups>
+                    <excludedGroups>${junit.excludedGroups}</excludedGroups>
+                    <excludes>
+                        <exclude>ui/**</exclude>
+                    </excludes>
+                    <trimStackTrace>false</trimStackTrace>
+                    <statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+                        <usePhrasedFileName>false</usePhrasedFileName>
+                        <usePhrasedTestSuiteClassName>true</usePhrasedTestSuiteClassName>
+                        <usePhrasedTestCaseClassName>true</usePhrasedTestCaseClassName>
+                        <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+                    </statelessTestsetReporter>
+                    <consoleOutputReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5ConsoleOutputReporter">
+                        <usePhrasedFileName>false</usePhrasedFileName>
+                    </consoleOutputReporter>
+                    <statelessTestsetInfoReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5StatelessTestsetInfoReporter">
+                        <usePhrasedFileName>false</usePhrasedFileName>
+                        <usePhrasedClassNameInRunning>true</usePhrasedClassNameInRunning>
+                        <usePhrasedClassNameInTestCaseSummary>true</usePhrasedClassNameInTestCaseSummary>
+                    </statelessTestsetInfoReporter>
+                </configuration>
+            </plugin>
+
+            <!-- Báo cáo HTML cho JUnit: mvn surefire-report:report-only -> target/reports/surefire.html -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-report-plugin</artifactId>
+                <version>${surefire.version}</version>
+            </plugin>
+
+            <!-- Tạo CSDL test từ seed: mvn test-compile exec:java -Dexec.args="init" -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.1</version>
+                <configuration>
+                    <mainClass>whm.support.DbSetup</mainClass>
+                    <classpathScope>test</classpathScope>
+                    <cleanupDaemonThreads>false</cleanupDaemonThreads>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Y4: chạy Selenium (TestNG) với ứng dụng đang chạy trên Tomcat
+             mvn verify -Pui [-Dui.suite=src/test/resources/suites/ui-smoke.xml] [-Dbase.url=...] [-Dheadless=true] -->
+        <profile>
+            <id>ui</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <!-- profile ui chỉ chạy Selenium; JUnit chạy riêng bằng mvn test -->
+                            <skip>true</skip>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <version>${surefire.version}</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.apache.maven.surefire</groupId>
+                                <artifactId>surefire-testng</artifactId>
+                                <version>${surefire.version}</version>
+                            </dependency>
+                        </dependencies>
+                        <configuration>
+                            <suiteXmlFiles>
+                                <suiteXmlFile>${ui.suite}</suiteXmlFile>
+                            </suiteXmlFiles>
+                            <reportsDirectory>${project.build.directory}/testng-reports</reportsDirectory>
+                            <properties>
+                                <property>
+                                    <name>usedefaultlisteners</name>
+                                    <value>true</value>
+                                </property>
+                            </properties>
+                            <argLine>-Dfile.encoding=UTF-8</argLine>
+                            <trimStackTrace>false</trimStackTrace>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                    <goal>verify</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 
 </project>

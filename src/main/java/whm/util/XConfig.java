@@ -35,10 +35,25 @@ public final class XConfig {
         return p;
     }
 
-    /** @return giá trị đã trim, hoặc {@code null} nếu không có / để trống */
+    /**
+     * Thứ tự ưu tiên: System property ({@code -Ddb.password=...}) → biến môi trường
+     * ({@code WHM_DB_PASSWORD}) → app.properties. Nhờ vậy CI (GitHub Actions) và bộ test
+     * trỏ được sang CSDL test mà không phải sửa / commit app.properties.
+     *
+     * @return giá trị đã trim, hoặc {@code null} nếu không có / để trống
+     */
     public static String get(String key) {
-        String v = PROPS.getProperty(key);
+        String v = System.getProperty(key);
+        if (XStr.isBlank(v))
+            v = System.getenv(envName(key));
+        if (XStr.isBlank(v))
+            v = PROPS.getProperty(key);
         return XStr.isBlank(v) ? null : v.trim();
+    }
+
+    /** {@code db.password} → {@code WHM_DB_PASSWORD}, {@code app.base-url} → {@code WHM_APP_BASE_URL} */
+    static String envName(String key) {
+        return "WHM_" + key.toUpperCase().replace('.', '_').replace('-', '_');
     }
 
     public static String get(String key, String def) {
