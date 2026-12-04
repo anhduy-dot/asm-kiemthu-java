@@ -1,4 +1,48 @@
-# QuanLy_Kho — Hệ thống quản lý kho
+# QuanLy_Kho — Hệ thống quản lý kho · ASM SOF3091 Kiểm thử nâng cao cùng AI (Java)
+
+[![CI - Kiem thu tu dong](https://github.com/anhduy-dot/asm-kiemthu-java/actions/workflows/ci.yml/badge.svg)](https://github.com/anhduy-dot/asm-kiemthu-java/actions/workflows/ci.yml)
+
+Dự án môn *Phát triển web nâng cao cùng AI* (Jakarta Servlet/JSP + Hibernate + SQL Server) được dùng làm đối tượng
+kiểm thử cho Assignment SOF3091: **JUnit 5 + Mockito** (Y3), **Selenium WebDriver + TestNG + Extent Report** (Y4),
+**GitHub Actions** (Y5). Mã nguồn ứng dụng gốc: nhóm 3 (`LuongCongTruong2k7/DuAn1Java`).
+
+## Kiểm thử tự động (ASM giai đoạn 2)
+
+| Lệnh | Chạy gì | Cần |
+|---|---|---|
+| `./mvnw test` | 160 test JUnit mức controller / service / util (Mockito giả lập tầng DAO) | JDK 21+ |
+| `./mvnw test -Djunit.groups=smoke` | nhóm smoke của JUnit | JDK 21+ |
+| `./mvnw test -Djunit.groups=db -Djunit.excludedGroups=defect` | 28 test tích hợp trên SQL Server thật (CSDL `WarehouseManagementBV_Test` tạo lại từ seed) | SQL Server |
+| `./mvnw test -Djunit.groups=defect -Djunit.excludedGroups=` | 8 test ghi nhận lỗi đã biết DEF-01…07 (**cố ý FAIL** cho tới khi sửa lỗi) | SQL Server |
+| `./mvnw test -Djunit.excludedGroups=` | toàn bộ 196 test JUnit | SQL Server |
+| `scripts/tomcat-local.sh start` | tạo CSDL test, build WAR, chạy Tomcat 10.1 cổng 8081 | Tomcat 10.1 |
+| `./mvnw verify -Pui` | Selenium regression (26 test): đăng nhập, đăng ký, CRUD sản phẩm, CRUD danh mục, giao diện theo vai trò | ứng dụng đang chạy, Chrome |
+| `./mvnw verify -Pui -Dui.suite=src/test/resources/suites/ui-smoke.xml` | Selenium nhóm smoke | như trên |
+| `python3 scripts/test_summary.py` | gộp kết quả theo mã test case Y2 → `target/reports/test-summary.html` | Python 3 |
+
+Tùy chọn Selenium: `-Dbase.url=http://localhost:8080/QuanLy_Kho`, `-Dbrowser=chrome|firefox|edge`, `-Dheadless=true`.
+Report: `target/extent-report/ExtentReport.html` (ảnh từng bước nhúng sẵn), `target/testng-reports/index.html`,
+`target/ui-evidence/*.png`.
+
+Cấu hình kết nối đọc theo thứ tự: `-Ddb.url=…` → biến môi trường `WHM_DB_URL` → `app.properties`
+(tương tự `db.user`, `db.password`, `app.secret`) — nhờ vậy CI và bộ test dùng CSDL test mà không cần commit mật khẩu.
+
+```
+src/test/java/whm/servlet, filter, service, util, ws   JUnit 5 + Mockito (FakeHttp: request/response giả, DaoMocks: DAO giả)
+src/test/java/whm/it                                   JUnit tích hợp CSDL (tag "db")
+src/test/java/whm/support                              FakeHttp, DaoMocks, Data, DbSetup (tạo CSDL test từ seed)
+src/test/java/ui/pages                                 Page Object: LoginPage, LayoutPage, UsersPage, ProductsPage, CategoriesPage, ReceiptsPage
+src/test/java/ui/tests                                 Selenium + TestNG: LoginUiTest, RegisterUiTest, ProductCrudUiTest, CategoryCrudUiTest, RoleUiTest
+src/test/resources/db                                  schema.sql + data.sql (seed khớp dữ liệu test case Y2)
+src/test/resources/suites                              ui-regression.xml, ui-smoke.xml (TestNG)
+.github/workflows/ci.yml                               CI: push / PR → JUnit → CSDL + Selenium; chạy tay chọn smoke / all
+docs/asm-giai-doan-2                                   giải thích workflow, nhật ký dùng AI (Y6)
+```
+
+Ứng dụng **không có trang tự đăng ký**: kịch bản "đăng ký" của Y4 là Quản lý tạo tài khoản ở trang Nhân viên → tài khoản
+mới đăng nhập được với quyền Nhân viên kho (đã thống nhất trong Test Plan Y2).
+
+---
 
 Java 21 · Jakarta Servlet 6 / JSP + JSTL · Hibernate 6.5 (JPA) · SQL Server · Maven (WAR)
 
