@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Y3 – Tích hợp báo cáo tồn kho / nhập – xuất / tổng quan trên dữ liệu thật.
- * Test case: TC-RPT-01, 02, 03, 04, 06, 07, 08, 11, TC-RCP-10 (tồn tăng sau duyệt)
+ * Test case: TC-RPT-01, 02, 03, 04, 06, 07, 08, 11, 13 (bổ sung), TC-RCP-10 (tồn tăng sau duyệt)
  */
 @DisplayName("[CSDL] Báo cáo – công thức tồn kho, báo cáo theo kỳ, tổng quan")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -133,8 +133,8 @@ class ReportDbTest extends DbTestBase {
     @Test
     @Order(10)
     @Tag("defect")
-    @DisplayName("TC-RPT-07b [DEF-07] Biên 00:00 ngày kế tiếp: phiếu duyệt lúc 25/11 00:00:00 không thuộc kỳ kết thúc 24/11")
-    void tcRpt07b_midnightAfterLastDay() throws Exception {
+    @DisplayName("TC-RPT-13 [DEF-07] (bổ sung ở Y3) Biên trên của kỳ: phiếu duyệt lúc 00:00 ngày 25/11 không thuộc kỳ kết thúc 24/11")
+    void tcRpt13_midnightAfterPeriod() throws Exception {
         sql("UPDATE Receipt SET ApprovalDate = '2026-11-25T00:00:00' WHERE ReceiptID = 2");
         long received = flow("2026-11-01", "2026-11-24").get("iPhone 17 Pro 256GB").getReceived();
         sql("UPDATE Receipt SET ApprovalDate = '2026-11-24T14:04:25.780' WHERE ReceiptID = 2");

@@ -112,17 +112,24 @@ details{{margin-bottom:10px}} summary{{cursor:pointer;font-weight:600;padding:8p
                      f'<div class="card"><b style="color:#b42318">{c["FAIL"] + c["ERROR"]}</b><span>FAIL / ERROR</span></div>'
                      f'<div class="card"><b>{c["SKIP"]}</b><span>SKIP</span></div>'
                      f'<div class="card"><b>{sum(r["defect"] for r in sub)}</b><span>test ghi nhận lỗi (DEF)</span></div></div>')
+    bad = [r for r in rows if r["status"] in ("FAIL", "ERROR")]
+    if bad:
+        parts.append(f'<h2 id="loi">Test không đạt ({len(bad)}) – đối chiếu danh sách lỗi DEF</h2><table><tr><th>Test</th><th>Thông báo</th></tr>')
+        for r in bad:
+            parts.append(f'<tr><td>{badge(r["status"])} <small>{r["source"]} · {html.escape(r["suite"])}</small><br>{html.escape(r["name"])}</td>'
+                         f'<td class="msg">{html.escape(r["message"][:400])}</td></tr>')
+        parts.append("</table>")
     tc_pass = sum(tc_status(v) == "PASS" for v in tcs.values())
-    parts.append(f'<h2>Kết quả theo test case Y2 ({len(tcs)} mã TC có test tự động — {tc_pass} PASS, {len(tcs) - tc_pass} FAIL)</h2>'
+    parts.append(f'<h2 id="tc">Kết quả theo test case Y2 ({len(tcs)} mã TC có test tự động — {tc_pass} PASS, {len(tcs) - tc_pass} FAIL)</h2>'
                  '<table><tr><th>Test case</th><th>Kết quả</th><th>Test script</th></tr>')
     for t, res in tcs.items():
         lines = "<br>".join(f'{badge(r["status"])} <small>{r["source"]} · {html.escape(r["suite"])}</small> — {html.escape(r["name"])}'
                             + (f'<div class="msg">{html.escape(r["message"][:220])}</div>' if r["message"] else "") for r in res)
         parts.append(f"<tr><td><b>{t}</b></td><td>{badge(tc_status(res))}</td><td>{lines}</td></tr>")
-    parts.append("</table><h2>Chi tiết theo lớp test</h2>")
-    for (src, suite), rs in groups.items():
+    parts.append('</table><h2 id="chitiet">Chi tiết theo lớp test</h2>')
+    for n, ((src, suite), rs) in enumerate(groups.items()):
         c = counts(rs)
-        parts.append(f'<details {"open" if c["FAIL"] + c["ERROR"] else ""}><summary>{src} · {html.escape(suite)} — '
+        parts.append(f'<details id="g{n}" {"open" if c["FAIL"] + c["ERROR"] else ""}><summary>{src} · {html.escape(suite)} — '
                      f'{c["PASS"]}/{c["total"]} PASS</summary><table><tr><th>Test</th><th>Kết quả</th><th>Thời gian</th></tr>')
         for r in rs:
             d = '<span class="def">lỗi đã biết</span>' if r["defect"] else ""
