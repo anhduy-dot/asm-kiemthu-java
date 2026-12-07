@@ -1,0 +1,45 @@
+95-✔ PASS  TC-PRD-11 [R] Tìm kiếm không phân biệt hoa thường → thấy đúng sản phẩm  [regression] (1909 ms)
+96-▶ TC-PRD-16 [U] Sửa sản phẩm (giữ nguyên tên, tối đa 100 → 500) → "Đã lưu sản phẩm"  [regression]
+97-Bấm Sửa → form chuyển sang "Cập nhật sản phẩm"
+98:✘ FAIL  TC-PRD-16 [U] Sửa sản phẩm (giữ nguyên tên, tối đa 100 → 500) → "Đã lưu sản phẩm"  [regression] → org.openqa.selenium.WebDriverException: unknown error: unhandled inspector error: {"code":-32000,"message":"Node with given id does not belong to the document"}
+99-  (Session info: chrome=158.0.8127.89)
+100-Build info: version: '4.54.0', revision: 'f37502c'
+101-System info: os.name: 'Mac OS X', os.arch: 'aarch64', os.version: '27.0.1', java.version: '25.0.2'
+102-Driver info: org.openqa.selenium.chrome.ChromeDriver
+103-Command: [67df60c53ff8959091fefd3c6fc4a317, isElementEnabled {id=f.4E103CF9AF18949D720765F942799A95.d.415E67F12C3CEE607E3B7E8609FF0B8B.e.423}]
+104-Capabilities {acceptInsecureCerts: false, browserName: chrome, browserVersion: 158.0.8127.89, chrome: {chromedriverVersion: 158.0.8127.107 (03768130ff0..., userDataDir: /var/folders/1c/wkv0sq016_9...}, fedcm:accounts: true, goog:chromeOptions: {debuggerAddress: localhost:55040}, goog:processID: 30967, networkConnectionEnabled: false, pageLoadStrategy: normal, platformName: mac, proxy: Proxy(), se:cdp: ws://localhost:55040/devtoo..., se:cdpVersion: 158.0.8127.89, setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Macintosh; Int..., webauthn:extension:cmtgKey: true, webauthn:extension:credBlob: true, webauthn:extension:largeBlob: true, webauthn:extension:minPinLength: true, webauthn:extension:prf: true, webauthn:virtualAuthenticators: true}
+105-Element: [[ChromeDriver: chrome on mac (67df60c53ff8959091fefd3c6fc4a317)] -> tag name: html]
+106-Session ID: 67df60c53ff8959091fefd3c6fc4a317
+107-Màn hình lúc test FAIL: http://localhost:8081/QuanLy_Kho/admin/products?keyword=B%C3%A0n+ph%C3%ADm+Selenium+xdrpc&category=&stock=&status=&sort=
+108-▶ TC-PRD-09 [D] Ngừng kinh doanh (có hộp xác nhận) → trạng thái Ngừng bán  [regression]
+109-○ SKIP  TC-PRD-09 [D] Ngừng kinh doanh (có hộp xác nhận) → trạng thái Ngừng bán  [regression]
+110-▶ TC-PRD-10 Kích hoạt lại sản phẩm → trạng thái Đang bán  [regression]
+111-○ SKIP  TC-PRD-10 Kích hoạt lại sản phẩm → trạng thái Đang bán  [regression]
+112-▶ TC-CAT-02 [C] Thêm danh mục → "Đã lưu danh mục", hiện trong bảng  [regression,smoke]
+113-Mở trang Danh mục: 5 danh mục
+114-Thêm "Đồ chơi Selenium xdrpf" thành công
+115-✔ PASS  TC-CAT-02 [C] Thêm danh mục → "Đã lưu danh mục", hiện trong bảng  [regression,smoke] (2303 ms)
+116-▶ TC-CAT-10 Xóa danh mục đang có sản phẩm → báo lỗi, danh mục vẫn còn  [regression]
+117-Xóa "Điện thoại và phụ kiện" (đang có iPhone) → bị chặn
+118-✔ PASS  TC-CAT-10 Xóa danh mục đang có sản phẩm → báo lỗi, danh mục vẫn còn  [regression] (3175 ms)
+119-▶ TC-CAT-05 Thêm trùng tên → "Tên danh mục đã tồn tại"  [regression]
+120-Thêm trùng "Thời trang nam nữ" → báo lỗi
+121-✔ PASS  TC-CAT-05 Thêm trùng tên → "Tên danh mục đã tồn tại"  [regression] (2523 ms)
+122-▶ TC-CAT-12/07 [R][U] Mở form sửa → đổi tên → "Đã lưu danh mục"  [regression]
+123-Bấm Sửa → form nạp tên danh mục, nút đổi thành "Cập nhật"
+124-Đổi tên thành "Đồ chơi trẻ em Selenium xdrpf"
+125-✔ PASS  TC-CAT-12/07 [R][U] Mở form sửa → đổi tên → "Đã lưu danh mục"  [regression] (3325 ms)
+126-▶ TC-CAT-09 [D] Xóa danh mục trống (hộp xác nhận) → biến mất khỏi bảng  [regression,smoke]
+127-Xóa "Đồ chơi trẻ em Selenium xdrpf" → "Đã xóa danh mục"
+128-✔ PASS  TC-CAT-09 [D] Xóa danh mục trống (hộp xác nhận) → biến mất khỏi bảng  [regression,smoke] (3228 ms)
+--
+130-[ERROR] Tests run: 24, Failures: 1, Errors: 0, Skipped: 2, Time elapsed: 57.63 s <<< FAILURE! -- in TestSuite
+131-[ERROR] ui.tests.ProductCrudUiTest.update -- Time elapsed: 3.736 s <<< FAILURE!
+132-org.openqa.selenium.WebDriverException: 
+133:unknown error: unhandled inspector error: {"code":-32000,"message":"Node with given id does not belong to the document"}
+134-  (Session info: chrome=158.0.8127.89)
+135-Build info: version: '4.54.0', revision: 'f37502c'
+136-System info: os.name: 'Mac OS X', os.arch: 'aarch64', os.version: '27.0.1', java.version: '25.0.2'
+137-Driver info: org.openqa.selenium.chrome.ChromeDriver
+138-Command: [67df60c53ff8959091fefd3c6fc4a317, isElementEnabled {id=f.4E103CF9AF18949D720765F942799A95.d.415E67F12C3CEE607E3B7E8609FF0B8B.e.423}]
+139-Capabilities {acceptInsecureCerts: false, browserName: chrome, browserVersion: 158.0.8127.89, chrome: {chromedriverVersion: 158.0.8127.107 (03768130ff0..., userDataDir: /var/folders/1c/wkv0sq016_9...}, fedcm:accounts: true, goog:chromeOptions: {debuggerAddress: localhost:55040}, goog:processID: 30967, networkConnectionEnabled: false, pageLoadStrategy: normal, platformName: mac, proxy: Proxy(), se:cdp: ws://localhost:55040/devtoo..., se:cdpVersion: 158.0.8127.89, setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Macintosh; Int..., webauthn:extension:cmtgKey: true, webauthn:extension:credBlob: true, webauthn:extension:largeBlob: true, webauthn:extension:minPinLength: true, webauthn:extension:prf: true, webauthn:virtualAuthenticators: true}
