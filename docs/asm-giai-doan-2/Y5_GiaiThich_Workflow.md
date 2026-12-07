@@ -33,8 +33,10 @@ junit  ──(pass)──▶  db-selenium
 4. *(nhóm all)* JUnit tích hợp CSDL `-Djunit.groups=db` (28 test).
 5. *(nhóm all)* Test lỗi đã biết `-Djunit.groups=defect -Dmaven.test.failure.ignore=true`: 8 test cố ý FAIL để theo dõi
    DEF-01…07, ghi `::warning` lên trang lần chạy nhưng **không** làm đỏ pipeline.
-6. Build WAR, tạo lại CSDL test, chạy `tomcat:10.1-jdk21` bằng Docker (`--network host`, WAR mount chỉ đọc), chờ
-   `/QuanLy_Kho/login` trả 200.
+6. Build WAR, tạo lại CSDL test, chép WAR sang `$RUNNER_TEMP` rồi chạy `tomcat:10.1-jdk21` bằng Docker
+   (`--network host`, mount bản sao WAR chỉ đọc), chờ `/QuanLy_Kho/login` trả 200. Phải mount **bản sao**: bước 7 chạy
+   `mvn verify` nên đóng gói lại `target/*.war`; mount thẳng file đó thì Tomcat tự deploy lại ứng dụng giữa lúc test chạy
+   (lỗi ở lần chạy #7).
 7. `./mvnw verify -Pui -Dheadless=true` – Selenium + TestNG qua failsafe với `ui-regression.xml` (26 test) hoặc
    `ui-smoke.xml` (10 test).
 8. `if: always()` – tổng hợp kết quả, lưu log Tomcat, upload artifact **selenium-report-<nhóm>**:

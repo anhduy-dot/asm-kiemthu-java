@@ -62,6 +62,22 @@ sau khi sửa thì chạy lại để xác nhận. Log gốc nằm trong `logs/`
 - **Sửa:** chuyển các lệnh có `#` sang khối `run: |` (commit ade7768, sửa trên web vì token không có quyền `workflow`).
 - **Kết quả:** lần chạy #3 xanh: JUnit 160/160, CSDL 28 đạt + 8 DEF (cảnh báo), Selenium 26/26. Chi tiết: `04_GitHubActions/thay-doi-sau-khi-chay.md`.
 
+## Lỗi 8 – GitHub Actions lần chạy #7: TC-AUTH-01 FAIL dù code test không đổi
+- **Log** (`logs/loi8_github_actions_tomcat_redeploy.log`, ảnh `logs/loi8_anh_FAIL_404.png`):
+  `TimeoutException: waiting for visibility of element found by By.cssSelector: header a[href$='/account'] b` tại
+  `LoginUiTest.loginAdminSuccess:25`; URL lúc FAIL là `/dashboard`. Selenium 25/26 – các lần #3 → #6 cùng code đều 26/26.
+- **Cách tìm nguyên nhân:** không đoán "test chập chờn" mà đặt các mốc thời gian của 3 nguồn cạnh nhau:
+  log Maven (`Building war … target/QuanLy_Kho-1.0.war` lúc 02:22:42), log test (đăng nhập lúc 02:22:46) và
+  `tomcat.log` trong artifact (02:22:49 ứng dụng bị dừng, `Deploying web application archive` lại, Hibernate khởi tạo lần 2).
+  Ảnh lúc FAIL là trang `HTTP Status 404 – Not Found` của Tomcat.
+- **Nguyên nhân:** bước Selenium chạy `mvn verify` nên chạy lại phase `package` và ghi đè WAR trong `target/` – đúng file đang
+  mount vào `webapps` của container Tomcat. Tomcat bật `autoDeploy` nên thấy file đổi và deploy lại ứng dụng ~7 s sau,
+  đúng lúc test đang mở `/dashboard`. Lỗi có sẵn từ đầu; các lần trước test đăng nhập đầu tiên chạy sau khi deploy lại xong
+  nên không lộ. Trên máy không gặp vì `scripts/tomcat-local.sh` **chép** WAR vào Tomcat.
+- **Sửa:** workflow chép WAR sang `$RUNNER_TEMP` rồi mount bản sao (commit 02f468b). Không tăng thời gian chờ, không thêm retry
+  vì đó chỉ che lỗi.
+- **Kết quả:** lần chạy #8 xanh, Selenium 26/26; `tomcat.log` chỉ còn 1 lần deploy (chi tiết: `04_GitHubActions/thay-doi-sau-khi-chay.md`).
+
 ## Lỗi của ỨNG DỤNG tìm ra nhờ test (không sửa test – ghi nhận thành DEF)
 | Mã | Test | Kết quả thực tế | AI phân tích nguyên nhân |
 |---|---|---|---|

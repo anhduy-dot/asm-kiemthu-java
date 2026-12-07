@@ -1,0 +1,41 @@
+# GitHub Actions – lần chạy #7 (push 24165f0 – merge PR #1) – job "2. CSDL + Selenium (all)" – Failure, 2m57s
+# https://github.com/anhduy-dot/asm-kiemthu-java/actions/runs/47734941711
+# Các lần #3, #4, #5, #6 cùng code test đều PASS 26/26.
+
+## 1) Log bước "Khởi động ứng dụng trên Tomcat 10.1 (Docker)"
+2026-12-07T02:22:38.6509896Z GET /QuanLy_Kho/login -> HTTP 200
+
+## 2) Log bước "Selenium + TestNG (ui-regression.xml)"  (./mvnw verify -Pui ...)
+2026-12-07T02:22:41.9458760Z [INFO] --- war:3.4.0:war (default-war) @ QuanLy_Kho ---
+2026-12-07T02:22:42.1913622Z [INFO] Building war: /home/runner/work/asm-kiemthu-java/asm-kiemthu-java/target/QuanLy_Kho-1.0.war
+2026-12-07T02:22:42.7818482Z [INFO] --- failsafe:3.5.6:integration-test (default) @ QuanLy_Kho ---
+2026-12-07T02:22:43.2798434Z [INFO] Running TestSuite
+2026-12-07T02:22:45.1633487Z ▶ TC-AUTH-05 Bỏ trống tên đăng nhập và mật khẩu → trình duyệt chặn gửi (required)  [regression]
+2026-12-07T02:22:45.7285179Z ✔ PASS  TC-AUTH-05 ... (637 ms)
+2026-12-07T02:22:46.1620301Z ▶ TC-AUTH-01 Đăng nhập Quản lý thành công → trang Tổng quan  [regression,smoke]
+2026-12-07T02:22:46.4621036Z Mở trang đăng nhập http://localhost:8080/QuanLy_Kho/login
+2026-12-07T02:22:46.7635829Z Nhập admin / ****** rồi bấm ĐĂNG NHẬP
+2026-12-07T02:22:59.3601084Z ✘ FAIL  TC-AUTH-01 Đăng nhập Quản lý thành công → trang Tổng quan  [regression,smoke] → org.openqa.selenium.TimeoutException: Expected condition failed: waiting for visibility of element found by By.cssSelector: header a[href$='/account'] b, but... org.openqa.selenium.NoSuchElementException: no such element: Unable to locate element: {"method":"css selector","selector":"header a[href$='/account'] b"}.
+2026-12-07T02:22:59.3618067Z (tried for 10 seconds with 500 milliseconds interval)
+2026-12-07T02:22:59.3857333Z Màn hình lúc test FAIL: http://localhost:8080/QuanLy_Kho/dashboard
+...
+2026-12-07T02:23:55.0796238Z [ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 71.78 s <<< FAILURE! -- in TestSuite
+2026-12-07T02:23:55.0826236Z 	at ui.tests.LoginUiTest.loginAdminSuccess(LoginUiTest.java:25)
+
+## 3) tomcat.log (artifact selenium-report-all → reports/tomcat.log)
+07-Dec-2026 02:22:37.713 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR Deployment of web application archive [/usr/local/tomcat/webapps/QuanLy_Kho.war] has finished in [1,252] ms
+07-Dec-2026 02:22:47.027 INFO [http-nio-8080-exec-5] org.hibernate.jpa.internal.util.LogHelper.logPersistenceUnitInformation HHH000204: Processing PersistenceUnitInfo [name: WarehouseManagementBV]
+07-Dec-2026 02:22:49.230 WARNING [Catalina-utility-1] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesJdbc The web application [QuanLy_Kho] registered the JDBC driver [com.microsoft.sqlserver.jdbc.SQLServerDriver] but failed to unregister it when the web application was stopped. ...
+07-Dec-2026 02:22:49.247 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR Deploying web application archive [/usr/local/tomcat/webapps/QuanLy_Kho.war]
+07-Dec-2026 02:22:49.946 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployWAR Deployment of web application archive [/usr/local/tomcat/webapps/QuanLy_Kho.war] has finished in [699] ms
+07-Dec-2026 02:23:00.572 INFO [http-nio-8080-exec-4] org.hibernate.jpa.internal.util.LogHelper.logPersistenceUnitInformation HHH000204: Processing PersistenceUnitInfo [name: WarehouseManagementBV]
+
+## Đọc log
+# 02:22:42  mvn verify chạy lại phase package → ghi đè target/QuanLy_Kho-1.0.war, đúng file đang mount vào Tomcat
+# 02:22:46  TC-AUTH-01 đăng nhập (Hibernate khởi tạo lần 1 lúc 02:22:47)
+# 02:22:49  Tomcat (autoDeploy, kiểm tra mỗi ~10 s) thấy WAR đổi → dừng ứng dụng và deploy lại → mất session,
+#           ảnh lúc FAIL (loi8_anh_FAIL_404.png): /dashboard trả "HTTP Status 404 – Not Found" của Apache Tomcat/10.1.62,
+#           tức ứng dụng đang được gỡ ra / deploy lại → không có header → test chờ header 10 s rồi FAIL
+# 02:23:00  Hibernate khởi tạo lần 2 = ứng dụng mới; các test sau PASS
+# Lần #3: WAR đóng gói 04:29:32, test đầu tiên 04:29:45 (cách 13 s) → nhiều khả năng Tomcat đã deploy lại xong trước
+# test đăng nhập đầu tiên nên lỗi không lộ ra. Lỗi nằm sẵn ở mọi lần chạy, chỉ lộ khi thời điểm trùng.
