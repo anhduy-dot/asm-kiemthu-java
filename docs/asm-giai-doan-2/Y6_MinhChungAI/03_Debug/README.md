@@ -53,6 +53,15 @@ sau khi sửa thì chạy lại để xác nhận. Log gốc nằm trong `logs/`
 - **Sửa:** mở Chrome với `--force-prefers-reduced-motion` (Firefox: `ui.prefersReducedMotion=1`) – không sửa ứng dụng, ảnh minh chứng cũng rõ nét hơn.
 - **Kết quả:** chạy lại 2 lần liên tiếp → `Tests run: 24, Failures: 0`; sau khi thêm `RoleUiTest` → 26/26.
 
+## Lỗi 7 – GitHub Actions lần chạy #1 đỏ ở bước ghi Job Summary
+- **Log** (`logs/loi7_github_actions_yaml_comment.log`, ảnh `Y5_GitHubActions/anh/Y5-14_run1_log_loi.png`):
+  `line 1: unexpected EOF while looking for matching '"'` → `Error: Process completed with exit code 2.`; job 2 bị bỏ qua vì `needs: junit`.
+- **AI phân tích:** dòng lệnh hiện trong log bị cắt ngay trước `#${{ github.run_number }}`. Lệnh được viết dạng `run:` một dòng
+  (plain scalar), mà trong YAML chuỗi `" #"` là bắt đầu chú thích → phần sau bị bỏ, dấu `"` mở không có dấu đóng.
+  File vẫn là YAML hợp lệ nên kiểm tra cú pháp trên máy không phát hiện.
+- **Sửa:** chuyển các lệnh có `#` sang khối `run: |` (commit ade7768, sửa trên web vì token không có quyền `workflow`).
+- **Kết quả:** lần chạy #3 xanh: JUnit 160/160, CSDL 28 đạt + 8 DEF (cảnh báo), Selenium 26/26. Chi tiết: `04_GitHubActions/thay-doi-sau-khi-chay.md`.
+
 ## Lỗi của ỨNG DỤNG tìm ra nhờ test (không sửa test – ghi nhận thành DEF)
 | Mã | Test | Kết quả thực tế | AI phân tích nguyên nhân |
 |---|---|---|---|

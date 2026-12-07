@@ -9,7 +9,7 @@ và quyết định giữ / bỏ từng đề xuất (mục 05).
 |---|---|---|---|
 | Thiết kế Test Case & Test Plan | Gen AI + RAG | Prompt + bản AI + bản chỉnh sửa | `01_TestCase_TestPlan` (tham chiếu giai đoạn 1 + phần hoàn thiện ở Y3) |
 | Viết Page Object & Test Script | Gen AI | Prompt + code AI vs code cuối | `02_PageObject_TestScript` |
-| Xử lý lỗi & Debug | Đưa stack trace cho AI phân tích | Log lỗi + cách AI hỗ trợ | `03_Debug` (6 log gốc trong `logs/`) |
+| Xử lý lỗi & Debug | Đưa stack trace cho AI phân tích | Log lỗi + cách AI hỗ trợ | `03_Debug` (7 log gốc trong `logs/`) |
 | Viết GitHub Actions | AI sinh workflow + giải thích | File YAML + giải thích | `04_GitHubActions` |
 | Tối ưu & Review | AI review code, đề xuất cải tiến | Danh sách đề xuất + quyết định | `05_Review` |
 
