@@ -109,9 +109,12 @@ jobs:
       - name: Khởi động ứng dụng trên Tomcat 10.1 (Docker) với CSDL test mới
         run: |
           ./mvnw -B -ntp -q exec:java -Dexec.args="init WarehouseManagementBV_Test"
+          # Chép WAR ra ngoài target/: bước Selenium (mvn verify) đóng gói lại target/*.war; nếu mount thẳng file đó,
+          # Tomcat (autoDeploy) thấy file đổi và deploy lại ứng dụng giữa lúc test chạy (lỗi ở lần chạy #7)
+          cp target/QuanLy_Kho-1.0.war "$RUNNER_TEMP/QuanLy_Kho.war"
           docker run -d --name app --network host \
             -e WHM_DB_URL -e WHM_DB_USER -e WHM_DB_PASSWORD -e WHM_APP_SECRET \
-            -v "$PWD/target/QuanLy_Kho-1.0.war:/usr/local/tomcat/webapps/QuanLy_Kho.war:ro" \
+            -v "$RUNNER_TEMP/QuanLy_Kho.war:/usr/local/tomcat/webapps/QuanLy_Kho.war:ro" \
             tomcat:10.1-jdk21
           for i in $(seq 1 60); do
             curl -fs -o /dev/null http://localhost:8080/QuanLy_Kho/login && break
