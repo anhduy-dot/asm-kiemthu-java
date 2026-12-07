@@ -1,0 +1,194 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. JUnit – chạy 160 test (không cần CSDL)",
+      "detail": "./mvnw test",
+      "type": "shell",
+      "command": "./mvnw",
+      "args": [
+        "-B",
+        "-ntp",
+        "test"
+      ],
+      "windows": {
+        "command": ".\\mvnw.cmd"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "2. JUnit – chạy 1 lớp test",
+      "detail": "./mvnw test -Dtest=<Lớp>",
+      "type": "shell",
+      "command": "./mvnw",
+      "args": [
+        "-B",
+        "-ntp",
+        "test",
+        "-Dtest=${input:testClass}",
+        "-Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "windows": {
+        "command": ".\\mvnw.cmd"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "3. JUnit – 28 test trên SQL Server",
+      "detail": "cần Docker sql_edge_server đang chạy",
+      "type": "shell",
+      "command": "./mvnw",
+      "args": [
+        "-B",
+        "-ntp",
+        "test",
+        "-Djunit.groups=db",
+        "-Djunit.excludedGroups=defect"
+      ],
+      "windows": {
+        "command": ".\\mvnw.cmd"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "4. JUnit – 8 test lỗi đã biết (cố ý FAIL)",
+      "detail": "DEF-01…07",
+      "type": "shell",
+      "command": "./mvnw",
+      "args": [
+        "-B",
+        "-ntp",
+        "test",
+        "-Djunit.groups=defect",
+        "-Djunit.excludedGroups="
+      ],
+      "windows": {
+        "command": ".\\mvnw.cmd"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "5. Ứng dụng – bật Tomcat cổng 8081 (CSDL test)",
+      "detail": "scripts/tomcat-local.sh start (macOS / Linux)",
+      "type": "shell",
+      "command": "scripts/tomcat-local.sh start",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "6. Selenium – nhóm smoke 10 test (mở Chrome)",
+      "detail": "cần chạy task 5 trước",
+      "type": "shell",
+      "command": "./mvnw",
+      "args": [
+        "-B",
+        "-ntp",
+        "verify",
+        "-Pui",
+        "-Dui.suite=src/test/resources/suites/ui-smoke.xml"
+      ],
+      "windows": {
+        "command": ".\\mvnw.cmd"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "7. Selenium – đủ 26 test (mở Chrome)",
+      "detail": "cần chạy task 5 trước",
+      "type": "shell",
+      "command": "./mvnw",
+      "args": [
+        "-B",
+        "-ntp",
+        "verify",
+        "-Pui"
+      ],
+      "windows": {
+        "command": ".\\mvnw.cmd"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "8. Mở Extent Report",
+      "type": "shell",
+      "command": "open target/extent-report/ExtentReport.html",
+      "windows": {
+        "command": "start target\\extent-report\\ExtentReport.html"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent"
+      }
+    },
+    {
+      "label": "9. Báo cáo kết quả theo mã test case",
+      "detail": "gộp JUnit + Selenium vừa chạy → target/reports/test-summary.html",
+      "type": "shell",
+      "command": "python3 scripts/test_summary.py && open target/reports/test-summary.html",
+      "windows": {
+        "command": "python scripts\\test_summary.py; start target\\reports\\test-summary.html"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "10. Ứng dụng – tắt Tomcat",
+      "type": "shell",
+      "command": "scripts/tomcat-local.sh stop",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "testClass",
+      "type": "promptString",
+      "description": "Tên lớp test (vd AuthServletTest, IssueServletTest, ProductServletTest)",
+      "default": "AuthServletTest"
+    }
+  ]
+}

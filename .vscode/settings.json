@@ -1,0 +1,31 @@
+{
+  // Cấu hình VS Code cho dự án QuanLy_Kho + bộ test ASM SOF3091 (cần Extension Pack for Java)
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.compile.nullAnalysis.mode": "disabled",
+  "files.encoding": "utf8",
+
+  // Cấu hình chạy test trong khung Testing (biểu tượng bình thí nghiệm) và nút ▶ cạnh mỗi test.
+  // Chọn cấu hình: Testing → "..." → "Select Default Profile" hoặc bấm chuột phải nút ▶ → "Run Test with Configuration".
+  "java.test.config": [
+    {
+      "name": "1. JUnit – 160 test, không cần CSDL (mặc định)",
+      "vmArgs": ["-XX:+EnableDynamicAgentLoading", "-Xshare:off", "-Dfile.encoding=UTF-8"],
+      "filters": { "tagFilters": ["!db", "!defect"] }
+    },
+    {
+      "name": "2. JUnit – 28 test trên SQL Server (tag db)",
+      "vmArgs": ["-XX:+EnableDynamicAgentLoading", "-Xshare:off", "-Dfile.encoding=UTF-8"],
+      "filters": { "tagFilters": ["db", "!defect"] }
+    },
+    {
+      "name": "3. JUnit – 8 test lỗi đã biết (tag defect, cố ý FAIL)",
+      "vmArgs": ["-XX:+EnableDynamicAgentLoading", "-Xshare:off", "-Dfile.encoding=UTF-8"],
+      "filters": { "tagFilters": ["defect"] }
+    },
+    {
+      "name": "4. Selenium (TestNG) – ứng dụng phải đang chạy ở cổng 8081",
+      "vmArgs": ["-Dbase.url=http://localhost:8081/QuanLy_Kho", "-Dfile.encoding=UTF-8"]
+    }
+  ],
+  "java.test.defaultConfig": "1. JUnit – 160 test, không cần CSDL (mặc định)"
+}
